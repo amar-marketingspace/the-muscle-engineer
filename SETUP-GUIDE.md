@@ -29,7 +29,7 @@ One extra file you should add: **logo.png** — your round red/white logo — pl
 Right now the form is built but not connected — this is the 10-minute job that turns it on. When finished, every enquiry will: appear as a row in your Google Sheet, land in your email inbox instantly, and show the visitor a "Chat on WhatsApp" button.
 
 **Step 1 — Create the Sheet.**
-Go to [sheets.google.com](https://sheets.google.com) while signed in as founder.themuscleengineer@gmail.com and create a blank spreadsheet. Name it anything, e.g. `TME Leads`. Leave it empty — the script creates its own "Leads" tab with headers on the first submission.
+Go to [sheets.google.com](https://sheets.google.com) while signed in as themuscleengineer.hq@gmail.com and create a blank spreadsheet. Name it anything, e.g. `TME Leads`. Leave it empty — the script creates its own "Leads" tab with headers on the first submission.
 
 **Step 2 — Add the script.**
 In that Sheet, open the menu: **Extensions > Apps Script**. A code editor opens with a few lines of starter code. Select everything there, delete it, and paste the entire contents of `google-apps-script/Code.gs` from this folder. Press the save icon.
@@ -124,7 +124,7 @@ Tip: if the blog ever shows "Could not load articles" after an edit, you most li
 ## 6. Common edits (find & replace in index.html)
 
 - **WhatsApp number** — search `919788966664` and replace every occurrence (it appears in the contact card, success button, error link and footer). Format: country code + number, no plus, no spaces.
-- **Email** — search `founder.themuscleengineer@gmail.com`. Also change `NOTIFY_EMAIL` in Code.gs if lead emails should go elsewhere (then redeploy a new version).
+- **Email** — search `themuscleengineer.hq@gmail.com`. Also change `NOTIFY_EMAIL` in Code.gs if lead emails should go elsewhere (then redeploy a new version).
 - **Stats** — search `data-count` to find the five animated numbers.
 - **Testimonial videos** — each story card contains an HTML comment starting `VIDEO-READY SLOT` showing exactly what to paste (a YouTube iframe or a video tag) in place of the photo. The frame and styling adapt automatically.
 - **YouTube icon** — your old site's YouTube icon pointed to a placeholder, so it was left out. When you have a real channel, paste this inside the `<div class="socials">` block (it appears in the footer of every page), with your channel URL:

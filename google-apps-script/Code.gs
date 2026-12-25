@@ -33,7 +33,7 @@
 var SHEET_NAME = 'Leads';
 
 // Where the instant email notification goes.
-var NOTIFY_EMAIL = 'founder.themuscleengineer@gmail.com';
+var NOTIFY_EMAIL = 'themuscleengineer.hq@gmail.com';
 
 /**
  * Handles POST requests from the website's contact form.
