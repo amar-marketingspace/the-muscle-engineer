@@ -1,9 +1,8 @@
 /* Guide pages: the calculators, the form that opens the rest of a guide, and the weekly tracker.
-   API is the web app address of google-apps-script/guide.gs. Until the guide sheet has one, it is the enquiry form's
-   address, so each send also carries the names that older script expects (whatsapp, goal, message). */
+   API is the web app address of google-apps-script/guide.gs. */
 (function () {
   "use strict";
-  var API = "https://script.google.com/macros/s/AKfycbxtUdfBgB8wZebd5P0v8FMzgWEiKFYuSC-GOv9mgTUI8yyUeDfpnomFXS78vh_pg1TxSQ/exec";
+  var API = "https://script.google.com/macros/s/AKfycbxiXxhcZBlfd1qQ22nao5qVXlBQVpBn_FCn3QJJN7KV3Uvn4eOD3bhWdUhN6yGzvuqq/exec";
   var WA = "https://wa.me/919788966664", MEM = "tme-reader";
   var $ = function (i) { return document.getElementById(i); };
   var load = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
@@ -103,11 +102,9 @@
     var who = { name: name.value.trim(), email: email.value.trim() }, alerts = $("gg-news");
     post({
       action: "unlock", name: who.name, email: who.email, code: code.value, phone: n, alerts: alerts && alerts.checked ? "Yes" : "No",
-      company: $("gg-co").value, seconds: Math.round((Date.now() - t0) / 1000),
-      whatsapp: india ? n : code.value + n, goal: "Guide: " + guide,
-      message: "Opened a guide. Came from: " + [from.source, from.medium, from.campaign, from.content].filter(Boolean).join(" / ")
+      company: $("gg-co").value, seconds: Math.round((Date.now() - t0) / 1000)
     }).then(function (r) {
-      if (!r.ok && r.result !== "success") {
+      if (!r.ok) {
         var w = WHY[r.why]; if (!w) throw new Error("Script error");
         btn.disabled = false; btn.innerHTML = was; err.textContent = w[1];
         if (w[0]) { w[0].classList.add("bad"); w[0].setAttribute("aria-invalid", "true"); w[0].focus(); }
