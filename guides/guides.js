@@ -240,9 +240,18 @@
     $("reset").addEventListener("click", function () { on = {}; save(key, on); week.querySelectorAll("input").forEach(function (x) { x.checked = false; }); count(); });
     count();
   };
-  var open = function (move) {
-    return fetch("more.html").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(function (t) {
-      rest.innerHTML = t; document.body.classList.add("gd-open"); setUp();
+  /* the steps after step 1 are locked in more.txt. The key comes from the guide form, one per guide */
+  var bytes = function (t) { return Uint8Array.from(atob(t.trim()), function (c) { return c.charCodeAt(0); }); };
+  var open = function (key, move) {
+    if (!key) return Promise.reject(new Error("No key"));
+    return Promise.all([
+      fetch("more.txt").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }),
+      crypto.subtle.importKey("raw", bytes(key), "AES-GCM", false, ["decrypt"])
+    ]).then(function (x) {
+      var b = bytes(x[0]);
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, x[1], b.subarray(12));
+    }).then(function (t) {
+      rest.innerHTML = new TextDecoder().decode(t); document.body.classList.add("gd-open"); setUp();
       if (move) { rest.focus({ preventScroll: true }); rest.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); }
     });
   };
@@ -258,6 +267,8 @@
     return fetch(API, { method: "POST", body: d, signal: stop.signal }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).finally(function () { clearTimeout(timer); });
   };
 
+  var me = load(MEM);
+  var remember = function (key, pass) { me.ok = 1; if (pass) me.pass = pass; me.keys = me.keys || {}; me.keys[slug] = key; save(MEM, me); };
   var name = $("gg-name"), email = $("gg-email"), code = $("gg-code"), phone = $("gg-phone"), err = $("gg-err"), btn = $("gg-go");
   [name, email, phone].forEach(function (f) { f.addEventListener("input", function () { f.classList.remove("bad"); f.removeAttribute("aria-invalid"); err.textContent = ""; }); });
   code.addEventListener("change", function () { phone.placeholder = code.value ? "" : "With country code"; });
@@ -295,9 +306,9 @@
         if (w[0]) { w[0].classList.add("bad"); w[0].setAttribute("aria-invalid", "true"); w[0].focus(); }
         return;
       }
-      save(MEM, { ok: 1, pass: r.pass || "" });
+      remember(r.key, r.pass);
       window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "guide_form_success", guide: guide });
-      return open(true);
+      return open(r.key, true);
     }).catch(function () {
       btn.disabled = false; btn.innerHTML = was;
       var a = document.createElement("a"); a.href = WA + "?text=" + encodeURIComponent("Hi, please send me the " + guide + "."); a.textContent = "message us on WhatsApp";
@@ -305,9 +316,15 @@
     });
   });
 
-  /* someone who already filled in the form: open at once, then count the visit */
-  var me = load(MEM);
-  if (me.ok) open(false).then(function () {
-    if (me.pass) post({ action: "open", pass: me.pass }).then(function (r) { if (r.why === "pass") save(MEM, {}); }).catch(function () {});
-  }).catch(function () {});
+  /* someone who already filled in the form: open with the saved key, or ask for this guide's key */
+  if (me.pass) {
+    var saved = me.keys && me.keys[slug], shown = saved ? open(saved).then(function () { return true; }, function () { return false; }) : Promise.resolve(false), label = btn.innerHTML;
+    if (!saved) { btn.disabled = true; btn.textContent = "Opening\u2026"; }
+    var back = function () { btn.disabled = false; btn.innerHTML = label; };
+    post({ action: "open", pass: me.pass }).then(function (r) {
+      if (r.why === "pass") { save(MEM, {}); return back(); }
+      if (!r.ok) return back();
+      return shown.then(function (done) { if (done) return; remember(r.key); return open(r.key).catch(back); });
+    }).catch(back);
+  }
 })();

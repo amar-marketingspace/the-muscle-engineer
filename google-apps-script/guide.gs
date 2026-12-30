@@ -3,6 +3,7 @@
  * Saves everyone who opens a guide to this Google Sheet, and emails you when someone new comes in.
  *
  * Tabs it makes: Leads (one row per person), Opens (one row per guide opened), Summary (counts, from the design file).
+ * It also hands out the key that opens each locked guide, only after the form is filled in.
  * New guides need no change here. They appear by themselves the first time someone opens them.
  *
  * Set up:
@@ -44,7 +45,7 @@ function setup() {
 /** Opening the address in a browser shows this, so you can check that it works. */
 function doGet() {
   const ready = !!PropertiesService.getScriptProperties().getProperty('SECRET');
-  return out_({ ok: ready, message: ready ? 'The guide form is working. Only the email is required.' : 'Run setup first.' });
+  return out_({ ok: ready, message: ready ? 'The guide form is working, with locked guides.' : 'Run setup first.' });
 }
 
 function doPost(e) {
@@ -91,7 +92,7 @@ function unlock_(p, guide) {
     } else {
       id = Utilities.getUuid(); fresh = true;
       sh.appendRow([id, now, safe_(name), safe_(email), full ? phone_(code, digits) : '', full ? chat_(full) : '', yes ? 'Yes' : 'No', yes ? now : '', guide,
-        safe_(clean_(p.source, 60)), safe_(clean_(p.medium, 60)), safe_(clean_(p.campaign, 80)), 0, now, 'New', '', '']);
+        safe_(clean_(p.source, 60)), safe_(clean_(p.medium, 60)), safe_(clean_(p.campaign, 80)), 0, now, p.source === 'test' ? 'Test' : 'New', '', '']);
       row = sh.getLastRow();
     }
     logOpen_(sh, row, id, email, guide, 'Form', p, now);
@@ -101,7 +102,7 @@ function unlock_(p, guide) {
     try { tell_({ name, email, full, guide, from: [p.source, p.medium, p.campaign, p.content].map(x => clean_(x, 80)).filter(Boolean).join(' / ') }); }
     catch (err) { console.error('Email not sent: ' + err); }   // the person is already saved
   }
-  return out_({ ok: true, pass: id + '.' + sign_('pass:' + id) });
+  return out_({ ok: true, pass: id + '.' + sign_('pass:' + id), key: key_(guide) });
 }
 
 /** Someone who already filled in the form opens a guide again, or opens another one. */
@@ -115,7 +116,7 @@ function open_(p, guide) {
     const sh = sheet_('Leads'), row = find_(sh, 1, id);
     if (!row) return fail_('pass');                            // you deleted this person, so they see the form again
     logOpen_(sh, row, id, sh.getRange(row, 4).getValue(), guide, 'Returning', p, new Date());
-    return out_({ ok: true });
+    return out_({ ok: true, key: key_(guide) });
   } finally { lock.releaseLock(); }
 }
 
@@ -148,6 +149,12 @@ function testLead() {
 }
 
 /* ---------- helpers ---------- */
+/** Each guide has its own key, worked out from SECRET. Never change or delete SECRET: every locked guide would stop opening. */
+function key_(guide) {
+  const s = PropertiesService.getScriptProperties().getProperty('SECRET');
+  if (!s) throw new Error('Run setup first');
+  return Utilities.base64Encode(Utilities.computeHmacSha256Signature('guide:' + guide, s));
+}
 function sign_(text) {
   const s = PropertiesService.getScriptProperties().getProperty('SECRET');
   if (!s) throw new Error('Run setup first');
