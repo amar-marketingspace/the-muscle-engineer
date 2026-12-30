@@ -21,6 +21,23 @@
     out.replaceChildren(b, "Over four meals, that is about " + Math.round(lo / 4) + " to " + Math.round(hi / 4) + " g each time.");
   });
 
+  /* step 1: the session builder */
+  var PLAN = {
+    lift: { 30: [["Warm up", 5], ["Heavy lift", 12], ["Two small lifts", 13]], 45: [["Warm up", 5], ["Heavy lift", 13], ["Two small lifts", 17], ["Cardio", 10]], 60: [["Warm up", 5], ["Heavy lift", 15], ["Three small lifts", 25], ["Cardio", 15]] },
+    run: { 30: [["Warm up", 5], ["Run", 20], ["Cool down", 5]], 45: [["Warm up", 5], ["Run", 25], ["Two lifts", 15]], 60: [["Warm up", 5], ["Run", 30], ["Three lifts", 25]] }
+  };
+  var goal = $("b-goal"), time = $("b-time");
+  if (goal) {
+    var build = function () {
+      $("b-out").replaceChildren.apply($("b-out"), PLAN[goal.value === "run" ? "run" : "lift"][time.value].map(function (x, i) {
+        var li = document.createElement("li"), b = document.createElement("b"); b.textContent = x[0]; li.append(b, x[1] + " min"); if (i === 1) li.className = "on"; return li;
+      }));
+      $("b-why").textContent = goal.value === "run" ? "Run while you\u2019re fresh. Lift after it, or on another day." :
+        (goal.value === "fat" ? "Lifting tells your body to keep the muscle while you lose fat, so it goes first." : "The heavy lift goes first, while you\u2019re fresh.") + (time.value === "30" ? " Walk later in the day." : "");
+    };
+    goal.addEventListener("change", build); time.addEventListener("change", build); build();
+  }
+
   /* the steps that arrive after the form */
   var DAYS = ["M", "T", "W", "T", "F", "S", "S"], NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var ROWS = [["Protein", 7], ["Strength", 3], ["Steps", 7], ["Sleep", 7]];
@@ -32,6 +49,22 @@
       $("wake-out").replaceChildren(b, "That gives you 8 hours.");
     };
     if (wake) { wake.addEventListener("input", bed); bed(); }
+    var log = $("log");
+    if (log) {
+      var LOG = "tme-lift", was = load(LOG), nm = $("l-name"), k = $("l-kg"), rp = $("l-reps"), say = $("l-out");
+      var next = function (w) {
+        var b = document.createElement("b"), up = w.reps >= 12;
+        b.textContent = up ? "Next time: add a little weight" : "Next time: " + (w.kg ? w.kg + " kg \u00d7 " : "") + (w.reps + 1) + (w.kg ? "" : " reps");
+        say.replaceChildren(b, w.name + ", last time: " + (w.kg ? w.kg + " kg \u00d7 " + w.reps : w.reps + " reps") + "." + (up ? " Use the smallest plate and start again from 8 reps." : ""));
+      };
+      if (was.reps) { nm.value = was.name; k.value = was.kg || ""; next(was); }
+      log.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var w = { name: nm.value.trim() || "First lift", kg: parseFloat(k.value) || 0, reps: parseInt(rp.value, 10) || 0 };
+        if (w.reps < 1 || w.reps > 50 || w.kg < 0 || w.kg > 500) { say.textContent = "Enter the reps you did, from 1 to 50."; rp.focus(); return; }
+        save(LOG, w); next(w); rp.value = "";
+      });
+    }
     var week = $("week"); if (!week) return;
     var key = "tme-week-" + guide, on = load(key);
     var html = "<span></span>" + DAYS.map(function (d) { return "<span>" + d + "</span>"; }).join("");
