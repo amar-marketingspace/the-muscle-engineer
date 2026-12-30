@@ -44,7 +44,7 @@ function setup() {
 /** Opening the address in a browser shows this, so you can check that it works. */
 function doGet() {
   const ready = !!PropertiesService.getScriptProperties().getProperty('SECRET');
-  return out_({ ok: ready, message: ready ? 'The guide form is working.' : 'Run setup first.' });
+  return out_({ ok: ready, message: ready ? 'The guide form is working. Only the email is required.' : 'Run setup first.' });
 }
 
 function doPost(e) {
@@ -67,15 +67,15 @@ function unlock_(p, guide) {
   if (!(Number(p.seconds) >= 2)) return fail_('spam');         // filled in faster than a person can
   const name = clean_(p.name, 80), email = clean_(p.email, 120).toLowerCase();
   const code = clean_(p.code, 6).replace(/\D/g, ''), digits = clean_(p.phone, 24).replace(/\D/g, '');
-  if (name.length < 2 || !/[a-z\u00C0-\uFFFF]/i.test(name)) return fail_('name');
+  if (name && (name.length < 2 || !/[a-z\u00C0-\uFFFF]/i.test(name))) return fail_('name');   // name and number are optional
   if (!/^[^\s@<>"',;]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(email)) return fail_('email');
-  if (code === '91' ? !/^[6-9]\d{9}$/.test(digits) : (code + digits).length < 7 || (code + digits).length > 15) return fail_('phone');
+  if (digits && (code === '91' ? !/^[6-9]\d{9}$/.test(digits) : (code + digits).length < 7 || (code + digits).length > 15)) return fail_('phone');
   const domain = email.split('@')[1];
   if (THROWAWAY.includes(domain)) return fail_('email');
   if (busy_('m' + email, 10)) return fail_('busy');
   if (!takesMail_(domain)) return fail_('email');
 
-  const yes = p.alerts === 'Yes', now = new Date(), full = code + digits;
+  const yes = p.alerts === 'Yes', now = new Date(), full = digits ? code + digits : '';
   let id, fresh = false;
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);                                        // two people at once never share a row
@@ -85,11 +85,12 @@ function unlock_(p, guide) {
     if (row) {                                                 // known person: fill gaps, never overwrite
       const v = sh.getRange(row, 1, 1, LEADS.length).getValues()[0];
       id = v[0];
-      if (!v[4]) sh.getRange(row, 5, 1, 2).setValues([[phone_(code, digits), chat_(full)]]);
+      if (!v[2] && name) sh.getRange(row, 3).setValue(safe_(name));
+      if (!v[4] && full) sh.getRange(row, 5, 1, 2).setValues([[phone_(code, digits), chat_(full)]]);
       if (yes && v[6] !== 'Yes') sh.getRange(row, 7, 1, 2).setValues([['Yes', now]]);
     } else {
       id = Utilities.getUuid(); fresh = true;
-      sh.appendRow([id, now, safe_(name), safe_(email), phone_(code, digits), chat_(full), yes ? 'Yes' : 'No', yes ? now : '', guide,
+      sh.appendRow([id, now, safe_(name), safe_(email), full ? phone_(code, digits) : '', full ? chat_(full) : '', yes ? 'Yes' : 'No', yes ? now : '', guide,
         safe_(clean_(p.source, 60)), safe_(clean_(p.medium, 60)), safe_(clean_(p.campaign, 80)), 0, now, 'New', '', '']);
       row = sh.getLastRow();
     }
@@ -126,14 +127,14 @@ function logOpen_(sh, row, id, email, guide, how, p, now) {
 
 /** The email you get for each new person. */
 function tell_(x) {
-  const nice = x.guide.charAt(0).toUpperCase() + x.guide.slice(1).replace(/-/g, ' '), first = x.name.split(' ')[0];
+  const nice = x.guide.charAt(0).toUpperCase() + x.guide.slice(1).replace(/-/g, ' '), who = x.name || x.email, first = x.name.split(' ')[0];
   const line = (a, b) => '<tr><td style="padding:9px 16px 9px 0;color:#6b6b6b">' + a + '</td><td style="padding:9px 0;font-weight:bold">' + html_(b) + '</td></tr>';
-  const text = 'Hi ' + first + ', this is The Muscle Engineer. You opened our guide, ' + nice + '. How is it going so far?';
+  const text = 'Hi' + (first ? ' ' + first : '') + ', this is The Muscle Engineer. You opened our guide, ' + nice + '. How is it going so far?';
   MailApp.sendEmail({
-    to: EMAIL_TO, replyTo: x.email, name: 'The Muscle Engineer guides', subject: 'New guide reader: ' + x.name + ', ' + nice,
+    to: EMAIL_TO, replyTo: x.email, name: 'The Muscle Engineer guides', subject: 'New guide reader: ' + who + ', ' + nice,
     htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;color:#0D0D0D;max-width:520px"><div style="background:#0D0D0D;color:#fff;border-top:5px solid #E8221A;padding:18px 22px;font-size:20px;font-weight:bold">New guide reader</div>' +
-      '<div style="padding:14px 22px 24px;border:1px solid #e3e1dc;border-top:0"><table style="border-collapse:collapse;font-size:15px">' + line('Name', x.name) + line('WhatsApp', '+' + x.full) + line('Email', x.email) + line('Guide', nice) + line('Came from', x.from || 'direct') + '</table>' +
-      '<p style="margin:18px 0 0"><a href="https://wa.me/' + x.full + '?text=' + encodeURIComponent(text) + '" style="display:inline-block;background:#E8221A;color:#fff;padding:12px 22px;text-decoration:none;font-weight:bold">Message ' + html_(first) + ' on WhatsApp</a></p></div></div>'
+      '<div style="padding:14px 22px 24px;border:1px solid #e3e1dc;border-top:0"><table style="border-collapse:collapse;font-size:15px">' + line('Name', x.name || 'Not given') + line('WhatsApp', x.full ? '+' + x.full : 'Not given') + line('Email', x.email) + line('Guide', nice) + line('Came from', x.from || 'direct') + '</table>' +
+      (x.full ? '<p style="margin:18px 0 0"><a href="https://wa.me/' + x.full + '?text=' + encodeURIComponent(text) + '" style="display:inline-block;background:#E8221A;color:#fff;padding:12px 22px;text-decoration:none;font-weight:bold">Message ' + html_(first || 'them') + ' on WhatsApp</a></p>' : '<p style="margin:18px 0 0">No WhatsApp number. Reply to this email to write to them.</p>') + '</div></div>'
   });
 }
 
