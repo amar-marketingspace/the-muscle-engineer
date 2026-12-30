@@ -1,5 +1,6 @@
 /* Guide pages: the calculators, the form that opens the rest of a guide, and the weekly tracker.
-   Leads go to the same Google Sheet and email as the enquiry form. The Goal column shows which guide it was. */
+   API is the web app address of google-apps-script/guide.gs. Until the guide sheet has one, it is the enquiry form's
+   address, so each send also carries the names that older script expects (whatsapp, goal, message). */
 (function () {
   "use strict";
   var API = "https://script.google.com/macros/s/AKfycbxtUdfBgB8wZebd5P0v8FMzgWEiKFYuSC-GOv9mgTUI8yyUeDfpnomFXS78vh_pg1TxSQ/exec";
@@ -63,13 +64,32 @@
   };
 
   /* where the reader came from: the tracked link, or the site that sent them */
-  var q = new URLSearchParams(location.search), ref = "";
-  try { ref = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
-  var from = ["source", "medium", "campaign", "content"].map(function (k) { return (q.get("utm_" + k) || "").replace(/[^\w .-]/g, "").slice(0, 60); }).filter(Boolean).join(" / ") || (ref && ref !== location.hostname ? ref : "direct");
+  var q = new URLSearchParams(location.search), ref = "", t0 = Date.now(), slug = location.pathname.split("/").filter(Boolean)[1] || "";
+  try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+  var utm = function (k) { return (q.get("utm_" + k) || "").replace(/[^\w .-]/g, "").slice(0, 80); };
+  var from = { source: utm("source") || (ref && ref !== location.hostname.replace(/^www\./, "") ? ref : "direct"), medium: utm("medium"), campaign: utm("campaign"), content: utm("content") };
+  var post = function (o) {
+    var d = new FormData(), stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 30000);
+    [{ guide: slug }, from, o].forEach(function (x) { Object.keys(x).forEach(function (k) { d.append(k, x[k]); }); });
+    return fetch(API, { method: "POST", body: d, signal: stop.signal }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).finally(function () { clearTimeout(timer); });
+  };
 
   var name = $("gg-name"), email = $("gg-email"), code = $("gg-code"), phone = $("gg-phone"), err = $("gg-err"), btn = $("gg-go");
   [name, email, phone].forEach(function (f) { f.addEventListener("input", function () { f.classList.remove("bad"); f.removeAttribute("aria-invalid"); err.textContent = ""; }); });
   code.addEventListener("change", function () { phone.placeholder = code.value ? "" : "With country code"; });
+
+  /* a common slip: gmial.com, gmail.co */
+  var SLIPS = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gmal.com": "gmail.com", "gamil.com": "gmail.com", "gnail.com": "gmail.com", "gmail.co": "gmail.com", "gmail.con": "gmail.com", "gmail.in": "gmail.com", "yaho.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "outlok.com": "outlook.com" };
+  var hint = $("gg-hint");
+  if (hint) email.addEventListener("blur", function () {
+    var x = email.value.trim().split("@"), good = SLIPS[(x[1] || "").toLowerCase()];
+    if (!good) { hint.textContent = ""; return; }
+    var b = document.createElement("button"); b.type = "button"; b.textContent = x[0] + "@" + good;
+    b.addEventListener("click", function () { email.value = b.textContent; hint.textContent = ""; phone.focus(); });
+    hint.replaceChildren("Did you mean ", b, "?");
+  });
+  var WHY = { name: [name, "Please enter your name."], email: [email, "This address can\u2019t receive email. Please check the spelling."], phone: [phone, "Please check your WhatsApp number."],
+    busy: [null, "Too many tries. Please wait 10 minutes and try again."], spam: [null, "That was very quick. Please press the button once more."] };
 
   form.addEventListener("submit", function (e) {
     e.preventDefault(); if (btn.disabled) return;
@@ -80,24 +100,32 @@
     if (india ? !/^[6-9]\d{9}$/.test(n) : n.length < 7 || n.length > 15) bad.push([phone, india ? "Please enter a 10-digit WhatsApp number." : "Please check your WhatsApp number."]);
     if (bad.length) { bad.forEach(function (x) { x[0].classList.add("bad"); x[0].setAttribute("aria-invalid", "true"); }); err.textContent = bad.length > 1 ? "Please check the fields marked in red." : bad[0][1]; bad[0][0].focus(); return; }
     var was = btn.innerHTML; btn.disabled = true; btn.textContent = "Opening\u2026"; err.textContent = "";
-    var d = new FormData();
-    d.append("name", name.value.trim()); d.append("email", email.value.trim());
-    d.append("whatsapp", india ? n : code.value + n); /* no plus sign: a sheet reads it as a formula */
-    d.append("goal", "Guide: " + guide); d.append("message", "Opened a guide. Came from: " + from); d.append("company", $("gg-co").value);
-    d.append("guide", guide); d.append("from", from); /* used by the guide sheet, google-apps-script/Guides.gs */
-    var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 30000);
-    fetch(API, { method: "POST", body: d, signal: stop.signal }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (r) {
-        if (r.result !== "success") throw new Error("Script error");
-        save(MEM, { ok: 1 });
-        window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "guide_form_success", guide: guide });
-        return open(true);
-      }).catch(function () {
-        btn.disabled = false; btn.innerHTML = was;
-        var a = document.createElement("a"); a.href = WA + "?text=" + encodeURIComponent("Hi, please send me the " + guide + "."); a.textContent = "message us on WhatsApp";
-        err.replaceChildren("That didn\u2019t work. Please try again, or ", a, ".");
-      }).finally(function () { clearTimeout(timer); });
+    var who = { name: name.value.trim(), email: email.value.trim() }, alerts = $("gg-news");
+    post({
+      action: "unlock", name: who.name, email: who.email, code: code.value, phone: n, alerts: alerts && alerts.checked ? "Yes" : "No",
+      company: $("gg-co").value, seconds: Math.round((Date.now() - t0) / 1000),
+      whatsapp: india ? n : code.value + n, goal: "Guide: " + guide,
+      message: "Opened a guide. Came from: " + [from.source, from.medium, from.campaign, from.content].filter(Boolean).join(" / ")
+    }).then(function (r) {
+      if (!r.ok && r.result !== "success") {
+        var w = WHY[r.why]; if (!w) throw new Error("Script error");
+        btn.disabled = false; btn.innerHTML = was; err.textContent = w[1];
+        if (w[0]) { w[0].classList.add("bad"); w[0].setAttribute("aria-invalid", "true"); w[0].focus(); }
+        return;
+      }
+      save(MEM, { ok: 1, pass: r.pass || "" });
+      window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: "guide_form_success", guide: guide });
+      return open(true);
+    }).catch(function () {
+      btn.disabled = false; btn.innerHTML = was;
+      var a = document.createElement("a"); a.href = WA + "?text=" + encodeURIComponent("Hi, please send me the " + guide + "."); a.textContent = "message us on WhatsApp";
+      err.replaceChildren("That didn\u2019t work. Please try again, or ", a, ".");
+    });
   });
 
-  if (load(MEM).ok) open(false).catch(function () {});
+  /* someone who already filled in the form: open at once, then count the visit */
+  var me = load(MEM);
+  if (me.ok) open(false).then(function () {
+    if (me.pass) post({ action: "open", pass: me.pass }).then(function (r) { if (r.why === "pass") save(MEM, {}); }).catch(function () {});
+  }).catch(function () {});
 })();

@@ -44,6 +44,8 @@ main em{font-style:normal;color:var(--red)}
 .gd-gate form label{display:block;color:var(--white);font-weight:700;margin:0 0 6px}.gd-gate form input,.gd-ph{margin-bottom:16px}.gd-ph{display:grid;grid-template-columns:128px minmax(0,1fr);gap:8px}.gd-ph input{margin:0!important}.gd-ph select{padding-inline:8px}
 .gd-gate .btn{width:100%;padding-inline:12px;justify-content:center;cursor:pointer}.gd-gate .btn:disabled{opacity:.7}
 .gd-small{font-size:.9rem;margin-top:14px}.gd-err{color:#ff8a84;font-weight:500;margin-bottom:12px}.gd-err:empty{display:none}.gd-err a{color:var(--white)}
+.gd-hint{margin:-8px 0 14px}.gd-hint:empty{display:none}.gd-hint button{background:none;border:0;padding:6px 0;color:var(--white);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gd-gate form .gd-tick{display:flex;gap:12px;align-items:center;font-weight:400;color:var(--white-dim);margin-bottom:16px;cursor:pointer}.gd-gate form .gd-tick input{width:22px;height:22px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--red)}
 .gd-trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .gd-open .gd-lock{display:none}#rest{outline:none;scroll-margin-top:90px}
 .gd-week{display:grid;grid-template-columns:86px repeat(7,minmax(0,1fr));gap:4px;margin:20px 0 14px;align-items:center;text-align:center;font-size:.95rem}.gd-week>span:first-child,.gd-week .n{text-align:left;color:var(--white)}
