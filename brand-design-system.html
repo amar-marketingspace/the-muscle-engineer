@@ -1059,11 +1059,23 @@
         text-transform: uppercase;
         opacity: 0.75;
       }
-      .lg-white img {
-        filter: brightness(0) invert(1);
+      .lg-dl p {
+        font-size: 0.92rem;
+        margin: 12px 0;
       }
-      .lg-black img {
-        filter: brightness(0);
+      .dsec a.lg-btn {
+        display: inline-block;
+        padding: 12px 16px;
+        background: #c4170f;
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.92rem;
+        text-decoration: none;
+      }
+      .dsec a.lg-btn:hover,
+      .dsec a.lg-btn:focus-visible {
+        color: #fff;
+        background: #a3120b;
       }
       .lockup {
         display: flex;
@@ -2489,69 +2501,55 @@
             </div>
           </div>
 
-          <h3>Icon Colour Variants — On Every Background</h3>
+          <h3 id="logo-files">Icon Files — Download By Background</h3>
           <p>
-            The icon exists in exactly three colours:
-            <strong>Engine Red</strong>, <strong>White</strong> and
-            <strong>Black</strong> — nothing else, ever. These four panels are
-            the only approved background pairings. Red-on-black is the primary
-            expression of the brand.
+            Four official files, all <strong>transparent PNG</strong>, 1558 x
+            1558 px. Look at the background, then pick the file.
           </p>
           <div class="dgrid g4">
-            <div class="lg-panel" style="background: var(--black)">
-              <img
-                src="logo.png"
-                alt="Red icon on black"
-                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='logo-1.png'}else{this.style.display='none'}"
-              />
-              <span class="lg-tag" style="color: var(--white-dim)"
-                >Red on Black — Primary</span
-              >
+            <div class="lg-dl">
+              <div class="lg-panel" style="background: var(--black)">
+                <img src="logo.png" width="104" height="104" alt="Red and white icon on black" />
+                <span class="lg-tag" style="color: rgba(248, 248, 246, 0.8)">Red + white</span>
+              </div>
+              <p>Black and dark backgrounds. Website header, this document.</p>
+              <a class="lg-btn" href="logo.png" download="tme-logo-red-white-for-dark.png">Download PNG</a>
             </div>
-            <div class="lg-panel lg-white" style="background: var(--red)">
-              <img
-                src="logo.png"
-                alt="White icon on red"
-                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='logo-1.png'}else{this.style.display='none'}"
-              />
-              <span class="lg-tag" style="color: rgba(248, 248, 246, 0.8)"
-                >White on Red</span
-              >
+            <div class="lg-dl">
+              <div class="lg-panel" style="background: #f8f8f6">
+                <img src="logo-1.png" width="104" height="104" alt="Red and black icon on white" />
+                <span class="lg-tag" style="color: rgba(5, 5, 5, 0.7)">Red + black</span>
+              </div>
+              <p>White and light backgrounds. Documents, print.</p>
+              <a class="lg-btn" href="logo-1.png" download="tme-logo-red-black-for-light.png">Download PNG</a>
             </div>
-            <div class="lg-panel" style="background: #f8f8f6">
-              <img
-                src="logo-1.png"
-                alt="Red icon on white"
-                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='logo-1.png'}else{this.style.display='none'}"
-              />
-              <span class="lg-tag" style="color: rgba(5, 5, 5, 0.6)"
-                >Red on White — print, light docs</span
-              >
+            <div class="lg-dl">
+              <div class="lg-panel" style="background: var(--red)">
+                <img src="logo-white.png" width="104" height="104" alt="White icon on red" />
+                <span class="lg-tag" style="color: rgba(248, 248, 246, 0.8)">All white</span>
+              </div>
+              <p>Red, photo and dark backgrounds. Social posts.</p>
+              <a class="lg-btn" href="logo-white.png" download="tme-logo-white.png">Download PNG</a>
             </div>
-            <div class="lg-panel lg-black" style="background: #f8f8f6">
-              <img
-                src="logo.png"
-                alt="Black icon on white"
-                onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='logo-1.png'}else{this.style.display='none'}"
-              />
-              <span class="lg-tag" style="color: rgba(5, 5, 5, 0.6)"
-                >Black on White — mono print, invoices</span
-              >
+            <div class="lg-dl">
+              <div class="lg-panel" style="background: #f8f8f6">
+                <img src="logo-black.png" width="104" height="104" alt="Black icon on white" />
+                <span class="lg-tag" style="color: rgba(5, 5, 5, 0.7)">All black</span>
+              </div>
+              <p>Light backgrounds in one colour. Social posts, invoices.</p>
+              <a class="lg-btn" href="logo-black.png" download="tme-logo-black.png">Download PNG</a>
             </div>
           </div>
-          <p
-            style="
-              font-family: var(--mono);
-              font-size: 0.68rem;
-              color: var(--white-mute);
-              margin-top: 10px;
-            "
-          >
-            Note: the white and black versions on this page are rendered live
-            from the single red master via CSS filter — proof one transparent
-            file can drive every panel. Real exported files are still mandatory
-            for social and print (Section 15).
+          <p style="margin-top: 20px">
+            <a class="lg-btn" href="the-muscle-engineer-logos.zip" download>Download all four (ZIP)</a>
           </p>
+          <div class="dcallout">
+            <strong>Never put the logo in a box.</strong> The files are
+            transparent, so they sit straight on the background. If the logo is
+            hard to see, change the file, not the background behind it. Black
+            background: red + white. Red or photo background: all white. Light
+            background: red + black, or all black for one colour.
+          </div>
 
           <h3>Clear Space &amp; Minimum Size</h3>
           <p>
@@ -4843,32 +4841,28 @@
                 <th>Used For</th>
               </tr>
               <tr>
-                <td><code>logo.png</code></td>
-                <td><b>1024 x 1024</b>, transparent, red icon</td>
-                <td class="t-pass">Required - Added in code</td>
-                <td>
-                  Everything digital — site header, this document, favicon
-                  source
-                </td>
+                <td><a href="logo.png" download><code>logo.png</code></a></td>
+                <td>1558 x 1558, transparent, red and white icon</td>
+                <td class="t-pass">Ready</td>
+                <td>Black and dark backgrounds, site header, this document</td>
               </tr>
               <tr>
-                <td>logo-1.png</td>
-                <td>1024 x 1024, transparent red and block icon</td>
-                <td>In code, use for white background</td>
-                <td>For all white background</td>
+                <td><a href="logo-1.png" download><code>logo-1.png</code></a></td>
+                <td>1558 x 1558, transparent, red and black icon</td>
+                <td class="t-pass">Ready</td>
+                <td>White and light backgrounds, favicon</td>
               </tr>
               <tr>
-                <td><code>logo-white.png</code></td>
-                <td>1024 x 1024, transparent, white icon</td>
-                <td>Recommended</td>
-                <td>Red and photo backgrounds in social and print tools. Update comment: Not used in code</td>
+                <td><a href="logo-white.png" download><code>logo-white.png</code></a></td>
+                <td>1558 x 1558, transparent, all white icon</td>
+                <td class="t-pass">Ready</td>
+                <td>Red, photo and dark backgrounds, social posts</td>
               </tr>
-
               <tr>
-                <td><code>logo-black.png</code></td>
-                <td>1024 x 1024, transparent, black icon</td>
-                <td>Recommended</td>
-                <td>White and light print: invoices, letterheads. Update comment: Not used in code</td>
+                <td><a href="logo-black.png" download><code>logo-black.png</code></a></td>
+                <td>1558 x 1558, transparent, all black icon</td>
+                <td class="t-pass">Ready</td>
+                <td>Light backgrounds in one colour, social posts, invoices</td>
               </tr>
               <tr>
                 <td><code>logo-lockup-legacy.png</code></td>
