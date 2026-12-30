@@ -1,5 +1,59 @@
 [
   {
+    "id": 4,
+    "title": "Weights or Cardio First? The Right Order For Your Gym Session",
+    "slug": "weights-or-cardio-first",
+    "excerpt": "You walk in, step on the treadmill, and have nothing left for the squat rack. What studies say about gym order, and a simple session you can use today.",
+    "category": "Strength",
+    "date": "2026-12-30",
+    "readTime": "3 min read",
+    "thumbnail": "assets/blog/weights-or-cardio-first.webp",
+    "file": "blogs/post-4.html",
+    "author": "Coach Amar",
+    "tags": [
+      "strength training",
+      "cardio",
+      "workout plan",
+      "beginners"
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Why The Scale Stopped Moving, And What To Do About It",
+    "slug": "why-the-scale-stopped-moving",
+    "excerpt": "You are eating less and the number has not moved for two weeks. Four likely reasons, how to check each one, and what to change first.",
+    "category": "Fat Loss",
+    "date": "2026-12-30",
+    "readTime": "3 min read",
+    "thumbnail": "assets/blog/why-the-scale-stopped-moving.webp",
+    "file": "blogs/post-5.html",
+    "author": "Coach Amar",
+    "tags": [
+      "fat loss",
+      "weight loss plateau",
+      "calorie deficit",
+      "walking"
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Can You Eat Rice And Still Lose Fat?",
+    "slug": "can-you-eat-rice-and-lose-fat",
+    "excerpt": "You gave up rice, and by Friday you ate two plates of it. Why rice is not the problem, how much to serve, and what to put next to it.",
+    "category": "Fat Loss",
+    "date": "2026-12-30",
+    "readTime": "3 min read",
+    "thumbnail": "assets/blog/can-you-eat-rice-and-lose-fat.webp",
+    "file": "blogs/post-6.html",
+    "author": "Coach Amar",
+    "tags": [
+      "fat loss",
+      "rice",
+      "indian diet",
+      "protein"
+    ]
+  },
+  {
     "id": 1,
     "title": "The Science of Fat Loss: What Actually Works in 2026",
     "slug": "science-of-fat-loss",
@@ -10,7 +64,12 @@
     "thumbnail": "assets/blog/Img blog post 1.avif",
     "file": "blogs/post-1.html",
     "author": "Coach Amar",
-    "tags": ["fat loss", "nutrition", "calorie deficit", "metabolism"]
+    "tags": [
+      "fat loss",
+      "nutrition",
+      "calorie deficit",
+      "metabolism"
+    ]
   },
   {
     "id": 2,
@@ -23,7 +82,12 @@
     "thumbnail": "assets/blog/Img blog post 2.webp",
     "file": "blogs/post-2.html",
     "author": "Coach Amar",
-    "tags": ["muscle gain", "protein", "indian diet", "strength training"]
+    "tags": [
+      "muscle gain",
+      "protein",
+      "indian diet",
+      "strength training"
+    ]
   },
   {
     "id": 3,
@@ -36,6 +100,11 @@
     "thumbnail": "assets/blog/Img blog post 3.webp",
     "file": "blogs/post-3.html",
     "author": "Coach Amar",
-    "tags": ["pcos", "womens health", "hormones", "strength training"]
+    "tags": [
+      "pcos",
+      "womens health",
+      "hormones",
+      "strength training"
+    ]
   }
 ]
