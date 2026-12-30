@@ -188,22 +188,32 @@
       <section class="gd-hero">
         <div class="container">
           <span class="sec-label">Free guides</span>
-          <h1>Guides you can use <em>today</em></h1>
-          <p>Short checklists from Coach Amar. The first step is open to everyone. The rest opens with your name, email and WhatsApp number.</p>
+          <h1>Guesswork costs you <em>muscle</em></h1>
+          <p>Each guide gives you one number to hit, one plan to follow and one week to test it. Step one is open to everyone. The rest opens with your name, email and WhatsApp number.</p>
         </div>
       </section>
       <section class="gd-list">
         <div class="container">
-          <!-- Newest guide first. Copy one card for each new guide. -->
-          <a class="gd-card" href="/guides/four-levers-checklist/">
+          <!-- Search, date and sort. list.js shows it, so without JavaScript the full list stays. -->
+          <form class="gd-find" id="find" role="search" hidden>
+            <p><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Protein, sleep, fat loss" autocomplete="off" /></p>
+            <p><label for="f-date">Date</label><select id="f-date"><option value="0">Any time</option><option value="30">Last 30 days</option><option value="90">Last 3 months</option><option value="365">Last 12 months</option></select></p>
+            <p><label for="f-sort">Sort</label><select id="f-sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select></p>
+          </form>
+          <p class="gd-count" id="f-count" role="status"></p>
+          <div id="guides">
+          <!-- One card for each guide. data-date is the day it went up. data-words adds words people may search for. -->
+          <a class="gd-card" href="/guides/four-levers-checklist/" data-date="2026-12-30" data-words="weight loss diet calorie deficit strength training gym workout walking steps bedtime sleep protein paneer dal">
             <img src="/guides/img/four-levers.webp" width="1200" height="975" alt="A loaded barbell. The outer plate is red and says Sleep." />
             <div>
-              <span class="gd-tag">Fat loss</span>
+              <span class="gd-tag">Fat loss</span><time datetime="2026-12-30">30 Dec 2026</time>
               <h2>The four levers checklist</h2>
-              <p>Losing weight, or losing muscle? Set your protein, training, steps and sleep, then track one week.</p>
+              <p>You lost six kilos. How much of it was muscle? Find your protein number in a minute, then set the training, steps and sleep that protect the rest.</p>
               <span class="gd-go">Open the guide <i aria-hidden="true">&rarr;</i></span>
             </div>
           </a>
+          </div>
+          <div class="gd-none" id="f-none" hidden><h2>No guide on that yet</h2><p>Try a shorter word, or see every guide.</p><button class="btn btn-red" id="f-clear" type="button">Show all guides</button></div>
           <p class="gd-more">A new guide goes up with every Reel. Follow <a href="https://instagram.com/themuscleengineer" target="_blank" rel="noopener">@themuscleengineer</a> to catch the next one.</p>
         </div>
       </section>
@@ -358,5 +368,6 @@
     </footer>
 
     <script src="/guides/site.js"></script>
+  <script src="/guides/list.js" defer></script>
   </body>
 </html>

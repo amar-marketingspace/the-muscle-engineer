@@ -84,6 +84,7 @@
     d.append("name", name.value.trim()); d.append("email", email.value.trim());
     d.append("whatsapp", india ? n : code.value + n); /* no plus sign: a sheet reads it as a formula */
     d.append("goal", "Guide: " + guide); d.append("message", "Opened a guide. Came from: " + from); d.append("company", $("gg-co").value);
+    d.append("guide", guide); d.append("from", from); /* used by the guide sheet, google-apps-script/Guides.gs */
     var stop = new AbortController(), timer = setTimeout(function () { stop.abort(); }, 30000);
     fetch(API, { method: "POST", body: d, signal: stop.signal }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (r) {
