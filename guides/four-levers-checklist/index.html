@@ -218,30 +218,40 @@
             <h3>What that looks like on a plate</h3>
             <table>
               <tr><td>Paneer, 100 g</td><td>18 g</td></tr>
-              <tr><td>Cooked dal, 1 cup</td><td>14 to 16 g</td></tr>
+              <tr><td>Thick cooked dal, 1 cup</td><td>14 to 16 g</td></tr>
               <tr><td>Two whole eggs</td><td>12 to 13 g</td></tr>
               <tr><td>Soya chunks, 50 g dry</td><td>about 25 g</td></tr>
             </table>
             <p class="gd-note">Have a kidney condition, or been told to limit protein? Ask your doctor before you change it.</p>
           </article>
 
-          <!-- A few lines of step 2 that fade out. The full steps are in more.html and load after the form. -->
-          <div class="gd-fade" id="fade" aria-hidden="true">
-            <div class="gd-step">
-              <h2><i>2</i>Book your <em>strength</em> sessions</h2>
-              <p>Lifting tells your body that the muscle is still needed, so more of the weight you lose comes from fat. Three to four sessions a week is enough. Pick your days before the week starts.</p>
-              <h3>A simple three-day week</h3>
-              <p>Monday, Wednesday and Friday. Full body each time, 40 to 60 minutes.</p>
+          <!-- The form floats over the next steps, which blur and fade. The rows behind it are only labels:
+               the real steps are in more.html and load after the form. -->
+          <div class="gd-lock">
+            <div class="gd-behind" aria-hidden="true">
+              <div class="gd-step">
+                <h2><i>2</i>Book your <em>strength</em> sessions</h2>
+                <p>Protein is the building material. Lifting is what tells your body to keep the muscle. Skip it, and you can hit your protein every day and still end up smaller and softer.</p>
+                <h3>A simple three-day week</h3>
+                <table>
+                  <tr><td>Legs</td><td><s></s></td></tr>
+                  <tr><td>Hips and back</td><td><s></s></td></tr>
+                  <tr><td>Push</td><td><s></s></td></tr>
+                  <tr><td>Pull</td><td><s></s></td></tr>
+                </table>
+                <p><s></s><s></s></p>
+              </div>
+              <div class="gd-step">
+                <h2><i>3</i>Find your <em>steps</em></h2>
+                <p><s></s><s></s><s></s></p>
+                <h3>Easy places to find them</h3>
+                <p><s></s><s></s><s></s></p>
+              </div>
             </div>
-          </div>
-
-          <section class="gd-gate" id="gate" data-guide="Four levers checklist" aria-labelledby="gate-h">
-            <div>
-              <h2 id="gate-h">Open the other three <em>levers</em></h2>
-              <p>Tell us who you are and the rest opens right here.</p>
-              <ol start="2"><li>Your strength sessions</li><li>Your daily steps</li><li>Your bedtime</li><li>Your week on one page</li></ol>
-            </div>
-            <form id="gg" novalidate>
+            <section class="gd-gate" id="gate" data-guide="Four levers checklist" aria-labelledby="gate-h">
+              <h2 id="gate-h">Protein alone won’t save your <em>muscle</em></h2>
+              <p>You’ve set one lever out of four. See the workout, step count and bedtime that do the rest, then score your week.</p>
+              <form id="gg" novalidate>
               <label for="gg-name">Name</label>
               <input id="gg-name" name="name" autocomplete="name" required />
               <label for="gg-email">Email</label>
@@ -250,11 +260,12 @@
               <div class="gd-ph"><select id="gg-code" aria-label="Country code"><option value="91">+91 India</option><option value="971">+971 UAE</option><option value="65">+65 Singapore</option><option value="44">+44 UK</option><option value="1">+1 USA/CA</option><option value="61">+61 Australia</option><option value="60">+60 Malaysia</option><option value="974">+974 Qatar</option><option value="966">+966 Saudi</option><option value="">Other</option></select><input id="gg-phone" type="tel" inputmode="tel" autocomplete="tel-national" required /></div>
               <div class="gd-trap" aria-hidden="true"><label for="gg-co">Company</label><input id="gg-co" name="company" tabindex="-1" autocomplete="off" /></div>
               <p class="gd-err" id="gg-err" role="alert"></p>
-              <button class="btn btn-red" id="gg-go" type="submit">Open the checklist</button>
+              <button class="btn btn-red" id="gg-go" type="submit">Show me the other three</button>
               <p class="gd-small">For adults aged 18 and above. We use your details to open the guide and follow up about it. <a href="/terms.html#privacy">Privacy Policy</a></p>
               <noscript><p class="gd-err">This form needs JavaScript. Message us on WhatsApp at +91 97889 66664 and we’ll send you the guide.</p></noscript>
             </form>
-          </section>
+            </section>
+          </div>
 
           <div id="rest" tabindex="-1"></div>
         </div>
