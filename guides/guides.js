@@ -272,14 +272,14 @@
     b.addEventListener("click", function () { email.value = b.textContent; hint.textContent = ""; phone.focus(); });
     hint.replaceChildren("Did you mean ", b, "?");
   });
-  var WHY = { name: [name, "Please check your name, or leave it empty."], email: [email, "This address can\u2019t receive email. Please check the spelling."], phone: [phone, "Please check your WhatsApp number, or leave it empty."],
+  var WHY = { name: [name, "Please enter your name."], email: [email, "This address can\u2019t receive email. Please check the spelling."], phone: [phone, "Please check your WhatsApp number, or leave it empty."],
     busy: [null, "Too many tries. Please wait 10 minutes and try again."], spam: [null, "That was very quick. Please press the button once more."] };
 
   form.addEventListener("submit", function (e) {
     e.preventDefault(); if (btn.disabled) return;
     var n = phone.value.replace(/\D/g, ""), india = code.value === "91", bad = [];
     if (india) n = n.replace(/^(0|91)(?=\d{10}$)/, "");
-    if (name.value.trim() && (name.value.trim().length < 2 || /^[=+\-@]/.test(name.value.trim()))) bad.push([name, "Please check your name, or leave it empty."]);
+    if (name.value.trim().length < 2 || /^[=+\-@]/.test(name.value.trim())) bad.push([name, "Please enter your name."]);
     if (!/^[^\s@=+\-][^\s@]*@[^\s@]+\.[a-z]{2,}$/i.test(email.value.trim())) bad.push([email, "Please check your email address."]);
     if (phone.value.trim() && (india ? !/^[6-9]\d{9}$/.test(n) : n.length < 7 || n.length > 15)) bad.push([phone, india ? "Please enter a 10-digit WhatsApp number, or leave it empty." : "Please check your WhatsApp number, or leave it empty."]);
     if (bad.length) { bad.forEach(function (x) { x[0].classList.add("bad"); x[0].setAttribute("aria-invalid", "true"); }); err.textContent = bad.length > 1 ? "Please check the fields marked in red." : bad[0][1]; bad[0][0].focus(); return; }
