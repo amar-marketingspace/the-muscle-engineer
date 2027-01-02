@@ -1,6 +1,8 @@
 /**
  * ============================================================
- *  THE MUSCLE ENGINEER — Contact Form Backend (Google Apps Script)
+ *  THE MUSCLE ENGINEER — CONTACT FORM ONLY (Google Apps Script)
+ *  Paste in the contact form leads sheet, file Code.gs.
+ *  Never in the guide readers sheet.
  * ============================================================
  *  What this does:
  *    1. Receives every contact-form submission from the website.
@@ -186,6 +188,6 @@ function jsonResponse(obj) {
  */
 function doGet() {
   return ContentService.createTextOutput(
-    'The Muscle Engineer lead handler is running. The website posts form submissions here.'
+    'The CONTACT form is working, with the safer script.'
   );
 }
