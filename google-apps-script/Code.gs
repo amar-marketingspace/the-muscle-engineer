@@ -48,6 +48,19 @@ function doPost(e) {
       return jsonResponse({ result: 'success' });
     }
 
+    // Tidy every answer first: no hidden characters, sensible lengths.
+    p = {
+      name: clean(p.name, 100),
+      age: clean(p.age, 10),
+      gender: clean(p.gender, 40),
+      occupation: clean(p.occupation, 120),
+      email: clean(p.email, 160),
+      whatsapp: clean(p.whatsapp, 40),
+      city: clean(p.city, 120),
+      goal: clean(p.goal, 80),
+      message: clean(p.message, 3000)
+    };
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getSheetByName(SHEET_NAME);
 
@@ -67,15 +80,15 @@ function doPost(e) {
 
     var row = [
       new Date(),
-      p.name || '',
-      p.age || '',
-      p.gender || '',
-      p.occupation || '',
-      p.email || '',
-      p.whatsapp || '',
-      p.city || '',
-      p.goal || '',
-      p.message || ''
+      asText(p.name),
+      asText(p.age),
+      asText(p.gender),
+      asText(p.occupation),
+      asText(p.email),
+      asText(p.whatsapp),
+      asText(p.city),
+      asText(p.goal),
+      asText(p.message)
     ];
     sheet.appendRow(row);
 
@@ -95,7 +108,7 @@ function doPost(e) {
 
   } catch (err) {
     console.error('doPost failed: ' + err);
-    return jsonResponse({ result: 'error', message: String(err) });
+    return jsonResponse({ result: 'error', message: 'Could not save. Please try again.' });
   }
 }
 
@@ -128,6 +141,25 @@ function buildEmailBody(p) {
     + '<table style="border-collapse:collapse;font-size:14px">' + tr + '</table>'
     + waLink
     + '</div>';
+}
+
+/**
+ * Removes hidden characters and limits the length. Line breaks stay.
+ */
+function clean(value, max) {
+  return String(value || '')
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F]/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+/**
+ * Keeps an answer as plain text, so the Sheet never runs it as a formula.
+ * The apostrophe is a Google Sheets text marker. It doesn't show in the cell.
+ */
+function asText(value) {
+  return /^[=+\-@']/.test(value) ? "'" + value : value;
 }
 
 /**
