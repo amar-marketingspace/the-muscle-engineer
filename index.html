@@ -5991,6 +5991,8 @@
               .then(function (data) {
                 if (data && data.result === "error")
                   throw new Error(data.message || "Script error");
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ event: "contact_form_success" });
                 showSuccess();
               })
               .catch(function (err) {
